@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d1c">
+  <title>Rumbo a las estrellas — Quiz espacial</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #090d1c;
+      color: #f5f6ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #9da6c5;
+      --purple: #a78bfa;
+      --green: #39d98a;
+      --red: #ff657a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 38px 18px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(80, 56, 160, .22), transparent 58%),
+        radial-gradient(circle at 12% 75%, rgba(45, 98, 167, .11), transparent 30%),
+        #090d1c;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+      opacity: .42;
+      animation: star-glimmer 8s ease-in-out infinite alternate;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 83% 26%, #d7ceff 99%, transparent),
+        radial-gradient(1px 1px at 72% 78%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 24% 84%, #b8d7ff 99%, transparent),
+        radial-gradient(1px 1px at 92% 61%, #fff 99%, transparent);
+      background-size: 290px 240px, 360px 300px, 250px 270px, 320px 260px, 410px 290px;
+    }
+
+    button { font: inherit; }
+
+    .quiz {
+      width: min(100%, 500px);
+      padding: clamp(24px, 6vw, 42px);
+      border: 1px solid rgba(176, 166, 255, .17);
+      border-radius: 26px;
+      background: linear-gradient(155deg, rgba(24, 29, 55, .97), rgba(15, 19, 38, .97));
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .38), 0 0 50px rgba(117, 84, 220, .08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 64px;
+      margin: 0 0 30px;
+      padding: 10px 13px;
+      border: 1px solid rgba(167, 139, 250, .28);
+      border-radius: 14px;
+      background:
+        linear-gradient(110deg, rgba(167, 139, 250, .12), rgba(167, 139, 250, .025) 65%),
+        rgba(10, 14, 30, .55);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .035), 0 8px 22px rgba(0, 0, 0, .12);
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      place-items: center;
+      border: 1px solid rgba(167, 139, 250, .38);
+      border-radius: 11px;
+      background: rgba(167, 139, 250, .13);
+      color: #d3c6ff;
+      font-size: 1.2rem;
+      text-shadow: 0 0 12px rgba(167, 139, 250, .8);
+    }
+
+    .brand-copy { display: grid; gap: 3px; }
+    .brand-caption {
+      color: #a7aecb;
+      font-size: .64rem;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .brand-name {
+      color: #e8e2ff;
+      font-size: .9rem;
+      font-weight: 750;
+      letter-spacing: .055em;
+      text-transform: uppercase;
+    }
+    .brand-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: auto;
+      padding: 7px 9px;
+      border: 1px solid rgba(57, 217, 138, .24);
+      border-radius: 999px;
+      background: rgba(57, 217, 138, .08);
+      color: #82e9b5;
+      font-size: .66rem;
+      font-weight: 750;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .brand-status-light {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #39d98a;
+      box-shadow: 0 0 9px rgba(57, 217, 138, .9);
+    }
+
+    @media (max-width: 380px) {
+      .brand {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        column-gap: 10px;
+        row-gap: 3px;
+      }
+
+      .brand-mark { grid-column: 1; grid-row: 1 / span 2; }
+      .brand-copy { grid-column: 2; grid-row: 1; }
+      .brand-status { grid-column: 2; grid-row: 2; justify-self: start; margin-left: 0; }
+    }
+
+    .screen { animation: fade-up .35s ease both; }
+    .hidden { display: none !important; }
+
+    h1, h2, p { margin-top: 0; }
+    h1, h2 { letter-spacing: -.035em; }
+
+    .intro, .results { text-align: center; }
+    .hero-emoji {
+      display: inline-grid;
+      width: 90px;
+      height: 90px;
+      margin: 10px 0 20px;
+      place-items: center;
+      border: 1px solid rgba(167, 139, 250, .25);
+      border-radius: 28px;
+      background: rgba(167, 139, 250, .1);
+      font-size: 2.8rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    h1 { margin-bottom: 12px; font-size: clamp(2rem, 8vw, 2.65rem); line-height: 1.08; }
+    .intro p, .results p { color: var(--muted); line-height: 1.65; }
+    .intro p { max-width: 340px; margin: 0 auto 26px; }
+
+    .button-primary {
+      display: inline-flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(100deg, #9b7cf6, #7459e8);
+      box-shadow: 0 8px 24px rgba(126, 91, 234, .25);
+      color: white;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .button-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(126, 91, 234, .36); }
+    .button-primary:focus-visible, .answer:focus-visible { outline: 3px solid #d6c9ff; outline-offset: 3px; }
+
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: var(--muted);
+      font-size: .85rem;
+      font-weight: 650;
+    }
+
+    .score {
+      padding: 8px 12px;
+      border: 1px solid rgba(250, 204, 21, .22);
+      border-radius: 999px;
+      background: rgba(250, 204, 21, .08);
+      color: #ffda70;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      height: 8px;
+      margin-bottom: 30px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #292e48;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8b70f2, #c084fc);
+      transition: width .45s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .question-kicker {
+      margin-bottom: 10px;
+      color: #b6a4ff;
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .question {
+      min-height: 66px;
+      margin-bottom: 22px;
+      font-size: clamp(1.25rem, 5vw, 1.55rem);
+      line-height: 1.35;
+    }
+
+    .answers { display: grid; gap: 11px; }
+
+    .answer {
+      display: flex;
+      width: 100%;
+      min-height: 58px;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 15px;
+      border: 1px solid #343a58;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .025);
+      color: #e8eaff;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+
+    .answer:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #8e78dc;
+      background: rgba(167, 139, 250, .08);
+    }
+
+    .answer:disabled { cursor: default; }
+
+    .answer-letter {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border: 1px solid #454b69;
+      border-radius: 9px;
+      color: #afb6d3;
+      font-size: .8rem;
+      font-weight: 750;
+    }
+
+    .answer.correct {
+      border-color: rgba(57, 217, 138, .78);
+      background: rgba(57, 217, 138, .13);
+      color: #a7f3ca;
+      animation: pop .36s ease;
+    }
+    .answer.correct .answer-letter { border-color: var(--green); color: var(--green); }
+    .answer.incorrect {
+      border-color: rgba(255, 101, 122, .8);
+      background: rgba(255, 101, 122, .12);
+      color: #ffb1bc;
+      animation: shake .42s ease;
+    }
+    .answer.incorrect .answer-letter { border-color: var(--red); color: var(--red); }
+
+    .feedback {
+      min-height: 28px;
+      margin: 16px 0 4px;
+      font-size: .93rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .feedback.good { color: var(--green); animation: fade-up .25s ease; }
+    .feedback.bad { color: #ff8293; animation: fade-up .25s ease; }
+
+    .next-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+    .next-row .button-primary { min-height: 46px; padding: 0 19px; }
+
+    .result-emoji {
+      display: block;
+      margin: 8px 0 14px;
+      font-size: 4.2rem;
+      animation: pop .55s cubic-bezier(.2, 1.4, .5, 1);
+    }
+
+    .results h2 { margin-bottom: 8px; font-size: 2rem; }
+    .final-score {
+      margin: 20px 0 8px;
+      color: #d7caff;
+      font-size: 1.08rem;
+      font-weight: 750;
+    }
+
+    @keyframes star-glimmer {
+      from { filter: brightness(.82); }
+      to { filter: brightness(1.18); }
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        background: #f3f5fc;
+        color: #202744;
+        --muted: #596581;
+        --green: #147746;
+        --red: #bd2941;
+      }
+
+      body {
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(128, 99, 220, .16), transparent 58%),
+          radial-gradient(circle at 12% 75%, rgba(45, 98, 167, .08), transparent 30%),
+          #f3f5fc;
+      }
+
+      body::before { opacity: .14; }
+      .quiz {
+        border-color: #d9deef;
+        background: linear-gradient(155deg, rgba(255, 255, 255, .98), rgba(246, 247, 255, .98));
+        box-shadow: 0 24px 70px rgba(47, 54, 91, .13), 0 0 50px rgba(117, 84, 220, .06);
+      }
+      .brand {
+        border-color: #d9d2f6;
+        background: linear-gradient(110deg, #f0ecff, #f9f8ff 72%);
+        box-shadow: inset 0 1px #fff, 0 5px 14px rgba(60, 54, 111, .06);
+      }
+      .brand-mark { border-color: #d2c5f8; background: #e9e2ff; color: #674bb7; text-shadow: none; }
+      .brand-caption { color: #626d89; }
+      .brand-name { color: #34285f; }
+      .brand-status { border-color: #b7e5cd; background: #e8f8ef; color: #17643e; }
+      .brand-status-light { background: #16834b; box-shadow: 0 0 8px rgba(22, 131, 75, .35); }
+      .score { border-color: #ebd78d; background: #fff8df; color: #765900; }
+      .progress-track { background: #e1e4f0; }
+      .question-kicker { color: #654bb3; }
+      .answer { border-color: #d7dced; background: #fff; color: #28314e; }
+      .answer:hover:not(:disabled) { border-color: #8870ce; background: #f4f0ff; }
+      .answer-letter { border-color: #cbd1e2; color: #5f6985; }
+      .answer.correct { border-color: #36a66c; background: #e5f7ed; color: #145c38; }
+      .answer.correct .answer-letter { border-color: #238551; color: #176c40; }
+      .answer.incorrect { border-color: #d95368; background: #fff0f2; color: #9f2438; }
+      .answer.incorrect .answer-letter { border-color: #c33b51; color: #a9293f; }
+      .feedback.bad { color: #ad263d; }
+      .final-score { color: #554092; }
+      .button-primary:focus-visible, .answer:focus-visible { outline-color: #51409a; }
+    }
+
+    @keyframes fade-up { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    @keyframes pop { 0% { transform: scale(.88); } 65% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before { animation: none; }
+
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="quiz" aria-label="Cuestionario de exploración espacial">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span class="brand-copy">
+        <span class="brand-caption">Centro de control</span>
+        <span class="brand-name">Misión: espacio</span>
+      </span>
+      <span class="brand-status"><span class="brand-status-light" aria-hidden="true"></span> Sistemas OK</span>
+    </div>
+
+    <section class="screen intro" id="intro">
+      <div class="hero-emoji" aria-hidden="true">🚀</div>
+      <h1>Rumbo a las estrellas</h1>
+      <p>¿Cuánto sabes sobre la exploración espacial? Responde 10 preguntas y descubre si tienes madera de astronauta.</p>
+      <button class="button-primary" id="start-button" type="button">Despegar <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="screen hidden" id="quiz-screen" aria-live="polite">
+      <div class="quiz-top">
+        <span id="question-count">Pregunta 1 de 10</span>
+        <span class="score" id="score" aria-label="Puntuación">⭐ 0 puntos</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Progreso del cuestionario" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p class="question-kicker">Exploración espacial</p>
+      <h2 class="question" id="question-text"></h2>
+      <div class="answers" id="answers"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <div class="next-row">
+        <button class="button-primary hidden" id="next-button" type="button">Siguiente <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="screen results hidden" id="results" aria-live="polite">
+      <span class="result-emoji" id="result-emoji" aria-hidden="true"></span>
+      <h2 id="result-title">¡Misión cumplida!</h2>
+      <p class="final-score" id="final-score"></p>
+      <p id="result-message"></p>
+      <button class="button-primary" id="restart-button" type="button">Jugar otra vez <span aria-hidden="true">↻</span></button>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "¿Quién fue el primer ser humano en viajar al espacio?",
+        answers: ["Neil Armstrong", "Yuri Gagarin", "John Glenn", "Buzz Aldrin"],
+        correct: 1,
+        fact: "Yuri Gagarin orbitó la Tierra en 1961 a bordo de Vostok 1."
+      },
+      {
+        question: "¿En qué año llegó el ser humano a la Luna por primera vez?",
+        answers: ["1965", "1967", "1969", "1972"],
+        correct: 2,
+        fact: "El Apolo 11 alunizó en julio de 1969."
+      },
+      {
+        question: "¿Qué planeta explora el rover Perseverance?",
+        answers: ["Venus", "Marte", "Júpiter", "Mercurio"],
+        correct: 1,
+        fact: "Perseverance aterrizó en Marte en 2021 para buscar señales de vida antigua."
+      },
+      {
+        question: "¿Cómo se llama el telescopio espacial lanzado en 2021?",
+        answers: ["Hubble", "Kepler", "James Webb", "Spitzer"],
+        correct: 2,
+        fact: "El telescopio espacial James Webb observa el universo en luz infrarroja."
+      },
+      {
+        question: "¿Qué nave llevó a los primeros astronautas a la Luna?",
+        answers: ["Apolo 11", "Gemini 4", "Vostok 1", "Space Shuttle"],
+        correct: 0,
+        fact: "La misión Apolo 11 llevó a Neil Armstrong y Buzz Aldrin a la superficie lunar."
+      },
+      {
+        question: "¿Cuál fue el primer satélite artificial de la Tierra?",
+        answers: ["Explorer 1", "Sputnik 1", "Luna 2", "Telstar 1"],
+        correct: 1,
+        fact: "La Unión Soviética lanzó Sputnik 1 en 1957."
+      },
+      {
+        question: "¿Qué significa la sigla NASA?",
+        answers: [
+          "Agencia Nacional de Satélites y Astronomía",
+          "Asociación Norteamericana de Sistemas Aeroespaciales",
+          "Administración Nacional de Aeronáutica y el Espacio",
+          "Núcleo Aeroespacial de Seguridad Avanzada"
+        ],
+        correct: 2,
+        fact: "NASA significa Administración Nacional de Aeronáutica y el Espacio de Estados Unidos."
+      },
+      {
+        question: "¿En qué planeta se encuentra el volcán Olympus Mons?",
+        answers: ["Tierra", "Marte", "Venus", "Saturno"],
+        correct: 1,
+        fact: "Olympus Mons, en Marte, es el volcán más alto conocido del sistema solar."
+      },
+      {
+        question: "¿Qué país lanzó la primera estación espacial, Salyut 1?",
+        answers: ["Estados Unidos", "China", "Unión Soviética", "Japón"],
+        correct: 2,
+        fact: "La Unión Soviética puso en órbita Salyut 1 en 1971."
+      },
+      {
+        question: "¿Qué misión llevó el primer rover a la superficie de Marte?",
+        answers: ["Viking 1", "Mars Pathfinder", "Curiosity", "Sojourner"],
+        correct: 1,
+        fact: "Mars Pathfinder llegó en 1997 y desplegó el rover Sojourner."
+      }
+    ];
+
+    const intro = document.getElementById("intro");
+    const quizScreen = document.getElementById("quiz-screen");
+    const results = document.getElementById("results");
+    const questionCount = document.getElementById("question-count");
+    const scoreDisplay = document.getElementById("score");
+    const progressTrack = document.querySelector(".progress-track");
+    const progressFill = document.getElementById("progress-fill");
+    const questionText = document.getElementById("question-text");
+    const answersContainer = document.getElementById("answers");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-button");
+    let questionIndex = 0;
+    let score = 0;
+
+    function showScreen(screen) {
+      [intro, quizScreen, results].forEach((item) => item.classList.toggle("hidden", item !== screen));
+    }
+
+    function renderQuestion() {
+      const current = questions[questionIndex];
+      questionCount.textContent = `Pregunta ${questionIndex + 1} de ${questions.length}`;
+      questionText.textContent = current.question;
+      answersContainer.replaceChildren();
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      nextButton.classList.add("hidden");
+      progressFill.style.width = `${(questionIndex / questions.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", questionIndex);
+
+      current.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span>${answer}</span>`;
+        button.addEventListener("click", () => selectAnswer(index));
+        answersContainer.append(button);
+      });
+    }
+
+    function selectAnswer(selectedIndex) {
+      const current = questions[questionIndex];
+      const answerButtons = [...answersContainer.querySelectorAll(".answer")];
+      answerButtons.forEach((button) => { button.disabled = true; });
+      answerButtons[current.correct].classList.add("correct");
+
+      if (selectedIndex === current.correct) {
+        score += 1;
+        scoreDisplay.textContent = `⭐ ${score} ${score === 1 ? "punto" : "puntos"}`;
+        feedback.textContent = `¡Correcto! ${current.fact}`;
+        feedback.classList.add("good");
+      } else {
+        answerButtons[selectedIndex].classList.add("incorrect");
+        feedback.textContent = `¡Casi! ${current.fact}`;
+        feedback.classList.add("bad");
+      }
+
+      nextButton.innerHTML = questionIndex === questions.length - 1
+        ? "Ver resultados <span aria-hidden=\"true\">→</span>"
+        : "Siguiente <span aria-hidden=\"true\">→</span>";
+      nextButton.classList.remove("hidden");
+      nextButton.focus();
+    }
+
+    function showResults() {
+      const percentage = score / questions.length;
+      let emoji, title, message;
+
+      if (percentage === 1) {
+        emoji = "🏆"; title = "¡Misión perfecta!";
+        message = "¡Impresionante! Eres una auténtica leyenda de la exploración espacial.";
+      } else if (percentage >= .7) {
+        emoji = "🚀"; title = "¡A las estrellas!";
+        message = "¡Gran trabajo! Tienes conocimientos espaciales de otro mundo.";
+      } else if (percentage >= .4) {
+        emoji = "🪐"; title = "¡Buen viaje!";
+        message = "Vas por buen camino. ¡Hay muchas más aventuras espaciales por descubrir!";
+      } else {
+        emoji = "🌟"; title = "¡Sigue explorando!";
+        message = "Cada misión enseña algo nuevo. ¡Vuelve a intentarlo y alcanza las estrellas!";
+      }
+
+      document.getElementById("result-emoji").textContent = emoji;
+      document.getElementById("result-title").textContent = title;
+      document.getElementById("final-score").textContent = `Has acertado ${score} de ${questions.length} preguntas`;
+      document.getElementById("result-message").textContent = message;
+      progressFill.style.width = "100%";
+      progressTrack.setAttribute("aria-valuenow", questions.length);
+      showScreen(results);
+      document.getElementById("restart-button").focus();
+    }
+
+    document.getElementById("start-button").addEventListener("click", () => {
+      questionIndex = 0;
+      score = 0;
+      scoreDisplay.textContent = "⭐ 0 puntos";
+      showScreen(quizScreen);
+      renderQuestion();
+      answersContainer.querySelector("button").focus();
+    });
+
+    nextButton.addEventListener("click", () => {
+      questionIndex += 1;
+      if (questionIndex < questions.length) {
+        renderQuestion();
+        answersContainer.querySelector("button").focus();
+      } else {
+        showResults();
+      }
+    });
+
+    document.getElementById("restart-button").addEventListener("click", () => {
+      questionIndex = 0;
+      score = 0;
+      scoreDisplay.textContent = "⭐ 0 puntos";
+      showScreen(quizScreen);
+      renderQuestion();
+      answersContainer.querySelector("button").focus();
+    });
+  </script>
+</body>
+</html>
